@@ -37,6 +37,7 @@ A flux error is $\lvert q - q^\text{net} \rvert / \lvert q^\text{net} \rvert$ ag
 | `test_parallel_strips` | a 0.2 m wall, 1 m high, of wooden studs and insulation in four strips, held at 20 °C and 0 °C, on 20 × 50 and 40 × 100 cells: the error of the heat rate entering and leaving against $\Delta T \sum_j k_j H_j / L$ and the temperature error over all cells against the linear profile; both grids solved | 10⁻¹⁰; 10⁻¹⁰; exact |
 | `test_series_parallel_bounds` | a 0.3 m wall, 1 m high: concrete, then a layer of a steel stud 0.1 m high and insulation, then concrete, on $3m \times 10m$ cells for $m = 2, 4, 8, 16$: the heat rate against the adiabatic-plane and isothermal-plane networks; heat in against heat out; the change of the heat rate between successive grids; all four grids solved | strictly between; 10⁻¹⁰ relative; strictly shrinking |
 | `test_rejects_bad_walls` | `wall_series` with no layer, a zero thickness, a negative conductivity, a negative film coefficient, a NaN fluid temperature and zero cells per layer, and `wall_2d` with a zero-width grid, a zero height and a zero conductivity in one cell, return $-1$ (9 bad calls), while the 9 walls of `test_series_layers` and a uniform 2D wall are solved | exact |
+| `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law
 
