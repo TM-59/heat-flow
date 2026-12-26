@@ -1,0 +1,47 @@
+# Theory handbook
+
+Why the models are correct, from the repository alone: every law and formula the code relies on, each stated in Markdown **with a figure**, its assumptions, a derivation outline or a reference, the place in the code that implements it, and the test that checks it numerically within a stated tolerance.
+
+- Conventions: SI units; $x$ runs through the wall from the warm side ($x = 0$) to the cold side ($x = L$), $y$ along its height; $k$ is the thermal conductivity (W/(m K)), $h$ a surface film coefficient (W/(m² K)); a heat flux $q$ (W/m²) or a heat rate per unit depth $Q'$ (W/m) is positive from the warm side to the cold side. A thermal resistance per unit area is $L / k$ for a layer and $1 / h$ for a surface film.
+- The reference values are the resistance networks of the engineering texts, written out in the tests independently of `src/wall.c`.
+- Figures and the numbers quoted in the text are produced by the code itself: `make theory-figs` rewrites [figures/](figures/) and [figures/values.md](figures/values.md).
+- `make theory-check` fails when a statement has no figure, a link or figure is broken, a referenced function or test no longer exists, or a public function is missing from the tables below.
+
+## Pages
+
+1. [Steady conduction through composite walls](01-composite-wall.md) — layers in series with surface films, strips in parallel, and the bounds on a wall that is neither
+
+## How the pieces depend on each other
+
+```mermaid
+flowchart TD
+    S01["S01 layers in series: q = dT / (1/h_i + sum L/k + 1/h_o)"] --> S03["S03 series-parallel wall: between the adiabatic and the isothermal networks; heat in = heat out"]
+    S02["S02 strips in parallel: Q' = dT sum k_j H_j / L"] --> S03
+```
+
+## Coverage: statement → page → figure → code → test
+
+| ID | Statement | Page | Figure | Code | Test |
+|---|---|---|---|---|---|
+| S01 | Through plane layers in series between two fluids, the steady heat flux is $q = (T_i - T_o) / R$ with $R = 1/h_i + \sum_j L_j / k_j + 1/h_o$, and the temperature falls linearly within each layer, by $q L_j / k_j$ across layer $j$ | [1](01-composite-wall.md) | `figures/series.svg` | `src/wall.c#wall_series` | `tests/test_wall.c#test_series_layers` |
+| S02 | Through strips of different conductivity side by side, each spanning the thickness $L$ between two isothermal faces with insulated edges, the heat rate is $Q' = (T_h - T_c) \sum_j k_j H_j / L$ and the temperature is the same linear profile in every strip | [1](01-composite-wall.md) | `figures/parallel.svg` | `src/wall.c#wall_2d` | `tests/test_wall.c#test_parallel_strips` |
+| S03 | In a wall with a layer of strips between two plain layers, the heat rate lies between the adiabatic-plane network (each strip a series path through the whole wall, the paths in parallel) and the isothermal-plane network (the layers in series, the strips in parallel within their layer); the heat entering the warm face equals the heat leaving the cold face, and the computed rate settles as the grid is refined | [1](01-composite-wall.md) | `figures/bounds.svg` | `src/wall.c#wall_2d` | `tests/test_wall.c#test_series_parallel_bounds`, `tests/test_wall.c#test_rejects_bad_walls` |
+
+## Checks and tolerances
+
+A flux error is $\lvert q - q^\text{net} \rvert / \lvert q^\text{net} \rvert$ against the resistance network; a temperature error is the largest $\lvert T - T^\text{net} \rvert$ over all faces (or cells), divided by the overall temperature difference. Every solve starts from outputs filled with NaN, a value that is not a number counts as a failure, and every comparison needs all its outputs finite.
+
+| Test | What is compared | Tolerance |
+|---|---|---|
+| `test_series_layers` | three walls (plaster, brick and mineral wool between room air and outside air; copper and steel between two held temperatures; one steel layer between two held temperatures), each with 1, 7 and 50 cells per layer: the flux error and the temperature error at the surfaces and interfaces; all 9 solved | 10⁻¹⁰; 10⁻¹⁰; exact |
+| `test_parallel_strips` | a 0.2 m wall, 1 m high, of wooden studs and insulation in four strips, held at 20 °C and 0 °C, on 20 × 50 and 40 × 100 cells: the error of the heat rate entering and leaving against $\Delta T \sum_j k_j H_j / L$ and the temperature error over all cells against the linear profile; both grids solved | 10⁻¹⁰; 10⁻¹⁰; exact |
+| `test_series_parallel_bounds` | a 0.3 m wall, 1 m high: concrete, then a layer of a steel stud 0.1 m high and insulation, then concrete, on $3m \times 10m$ cells for $m = 2, 4, 8, 16$: the heat rate against the adiabatic-plane and isothermal-plane networks; heat in against heat out; the change of the heat rate between successive grids; all four grids solved | strictly between; 10⁻¹⁰ relative; strictly shrinking |
+| `test_rejects_bad_walls` | `wall_series` with no layer, a zero thickness, a negative conductivity, a negative film coefficient, a NaN fluid temperature and zero cells per layer, and `wall_2d` with a zero-width grid, a zero height and a zero conductivity in one cell, return $-1$ (9 bad calls), while the 9 walls of `test_series_layers` and a uniform 2D wall are solved | exact |
+
+## Public functions that state no law
+
+These are plumbing; they appear here so that the check can tell "not a law" from "forgotten".
+
+| Function | What it is |
+|---|---|
+| `src/svg.c#svg_plot` | writes the line and point charts of this handbook (`make theory-figs`) |
