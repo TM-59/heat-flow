@@ -2,11 +2,41 @@
 
 Thermal-fluid engineering in C11: conduction, fins, heat exchangers, power cycles and pipe flow, each checked against theory.
 
-Plain C11 with only `libm`. Every law, formula or theorem the code relies on is stated in the theory handbook (`docs/theory`) with a figure, the function that implements it and the test that checks it numerically.
+Plain C11 with only `libm`. Every law, formula or theorem the code relies on is stated in the theory handbook ([docs/theory](docs/theory/README.md)) with a figure, the function that implements it and the test that checks it numerically.
 
-## Status
+## Models
 
-Work in progress. The first model and the theory handbook skeleton come in M1.
+### Steady conduction through composite walls
+
+In steady state a plane wall is a network of thermal resistances: $L / k$ for each layer and $1 / h$ for each surface film, in series through layers and in parallel through strips side by side. `wall_series` solves one-dimensional conduction through layers between two fluids, and `wall_2d` two-dimensional conduction through a wall whose cells each have their own conductivity, both by the finite-volume method with harmonic-mean face conductances; the tests compare them with the resistance networks, and show where the networks stop being exact ([src/wall.c](src/wall.c), theory in [docs/theory/01-composite-wall.md](docs/theory/01-composite-wall.md)).
+
+![Temperature through a three-layer wall](docs/theory/figures/series.svg)
+
+![Heat rate of a wall with a steel stud against the grid](docs/theory/figures/bounds.svg)
+
+What `make test` compares with theory (measured on the current code):
+
+| Check | Measured | Theory | Tolerance |
+|---|---|---|---|
+| Plaster, brick and mineral wool between air at 20 °C and −5 °C: heat flux | 8.433960749 W/m² (relative error at most $3.5 \times 10^{-13}$ on 1, 7 and 50 cells per layer) | $\Delta T / (1/h_i + \sum L/k + 1/h_o) = 8.433960749$ W/m² | 10⁻¹⁰ |
+| Three series walls, 1, 7 and 50 cells per layer: flux and surface and interface temperatures | flux within $1.8 \times 10^{-12}$, temperatures within $1.8 \times 10^{-14}$ of $\Delta T$ | the series network | 10⁻¹⁰ |
+| Wooden studs beside insulation, 20 × 50 and 40 × 100 cells: heat rate | 5.8 W/m within $1.4 \times 10^{-13}$ | $\Delta T \sum_j k_j H_j / L = 5.8$ W/m | 10⁻¹⁰ |
+| The same wall: temperature in every cell | within $3.7 \times 10^{-14}$ of $\Delta T$ | the same linear profile in every strip | 10⁻¹⁰ |
+| Steel stud between concrete layers, 4 grids: heat rate | 19.02 to 20.25 W/m | between 16.57 W/m (adiabatic planes) and 90.97 W/m (isothermal planes) | strictly between |
+| The same wall: heat in against heat out; change between grids | within $8.3 \times 10^{-13}$; 0.685, 0.363, 0.183 W/m | equal; shrinking | 10⁻¹⁰; strictly shrinking |
+| Bad walls | 9 of 9 refused, 10 of 10 good walls solved | refused | exact |
+
+## Running
+
+```sh
+make               # build the tests and the figure generator
+make test          # the models against theory (under a second)
+make check         # build, tests and the theory handbook check
+make theory-figs   # regenerate docs/theory/figures and values.md
+make theory-check  # docs/theory against the code
+```
+
+Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard library only).
 
 ## Planned models
 
