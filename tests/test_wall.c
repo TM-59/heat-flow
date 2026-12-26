@@ -14,6 +14,16 @@ static double worse(double m, double d)
     return d <= m ? m : d;
 }
 
+/* worse keeps a NaN held in either argument, so an error seeded with NaN for a refused call stays
+ * NaN after finite values are folded in. */
+static void test_worse_keeps_nan(void)
+{
+    CHECK(isnan(worse(NAN, 1.0)));
+    CHECK(isnan(worse(1.0, NAN)));
+    CHECK(worse(1.0, 2.0) == 2.0);
+    CHECK(worse(2.0, 1.0) == 2.0);
+}
+
 static void fill_nan(double *v, int n)
 {
     for (int i = 0; i < n; i++) {
@@ -215,5 +225,6 @@ int main(void)
     RUN(test_parallel_strips);
     RUN(test_series_parallel_bounds);
     RUN(test_rejects_bad_walls);
+    RUN(test_worse_keeps_nan);
     CHECK_DONE();
 }
