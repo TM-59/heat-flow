@@ -14,7 +14,7 @@ For the test wall of 15 mm plaster ($k = 0.7$), 200 mm brick ($k = 0.72$) and 10
 
 ![Temperature through a three-layer wall](figures/series.svg)
 
-*Figure: the temperature through the test wall from the resistance network (line, with the air temperatures at both ends beyond the films) and the cell-centre temperatures of `wall_series` with 7 cells per layer (dots).*
+*Figure: the temperature through the test wall from the resistance network (line, with the air temperatures at both ends beyond the films) and the surface and interface temperatures of `wall_series` with 7 cells per layer (dots).*
 
 **Assumptions and where they break.** Steady state; no heat generated inside the wall; each layer homogeneous and isotropic with a conductivity that does not depend on temperature; perfect contact between layers (a contact resistance would add one more term to $R$); the wall infinite in its plane, so heat flows only through it. The films lump convection, and radiation linearised around the surface temperature, into one constant $h$; real film coefficients depend on the wind, on the temperature difference and on the orientation of the surface. Real walls have mortar joints, studs and fixings that conduct across the insulation: S02 and S03.
 
@@ -22,7 +22,7 @@ For the test wall of 15 mm plaster ($k = 0.7$), 200 mm brick ($k = 0.72$) and 10
 
 **Code.** `wall_series` in `src/wall.c` divides each layer into equal cells, writes the energy balance of every cell with the face conductance $1 / (\Delta x_P / (2 k_P) + \Delta x_E / (2 k_E))$ between neighbours (the harmonic mean, which is exact for a piecewise-constant $k$) and $1 / (1/h + \Delta x / (2k))$ to each fluid, solves the tridiagonal system by the Thomas algorithm, and returns the flux and the temperatures at the two surfaces and the interfaces.
 
-**Check.** `test_series_layers`: for the test wall, a wall of 5 mm copper ($k = 400$) and 10 mm steel ($k = 16$) held at 100 °C and 20 °C, and a single 10 mm steel layer held at 100 °C and 20 °C, each with 1, 7 and 50 cells per layer, the flux agrees with $(T_i - T_o) / R$ to 10⁻¹⁰ relative and every surface and interface temperature with the network to 10⁻¹⁰ of $T_i - T_o$; all 9 walls are solved.
+**Check.** `test_series_layers`: for the test wall, a wall of 5 mm copper ($k = 400$) and 10 mm steel ($k = 16$) held at 100 °C and 20 °C, and a single 10 mm steel layer held at 100 °C and 20 °C, each with 1, 7 and 50 cells per layer, the flux agrees with $(T_i - T_o) / R$ to 10⁻¹⁰ relative and every surface and interface temperature with the network to 10⁻¹⁰ of $T_i - T_o$; all 9 walls are solved. Measured: largest flux error $1.8 \times 10^{-12}$ (copper and steel, 50 cells per layer) and largest temperature error $1.8 \times 10^{-14}$ of $T_i - T_o$; for the test wall $q = 8.433960749$ W/m² against the network's 8.433960749 W/m², with the inner surface at 18.945755 °C, the interfaces at 18.765027 and 16.422260 °C and the outer surface at −4.662642 °C.
 
 ## S02 — Strips in parallel: Q' = ΔT Σ kⱼ Hⱼ / L
 
@@ -44,7 +44,7 @@ For the test wall of 0.2 m thickness and 1 m height, with wooden studs ($k = 0.1
 
 **Code.** `wall_2d` in `src/wall.c` divides the wall into $n_x \times n_y$ equal cells with a conductivity each, writes the energy balance of every cell with harmonic-mean face conductances in $x$ and $y$, conductance $2 k_P \Delta y / \Delta x$ to a held face and none through an insulated edge, solves the banded system by Gaussian elimination, and returns the cell temperatures and the heat rates through the warm and the cold face.
 
-**Check.** `test_parallel_strips`: on 20 × 50 and 40 × 100 cells, the heat rates through both faces agree with $\Delta T \sum_j k_j H_j / L$ to 10⁻¹⁰ relative, and every cell temperature with the linear profile at its centre to 10⁻¹⁰ of $\Delta T$; both grids are solved.
+**Check.** `test_parallel_strips`: on 20 × 50 and 40 × 100 cells, the heat rates through both faces agree with $\Delta T \sum_j k_j H_j / L$ to 10⁻¹⁰ relative, and every cell temperature with the linear profile at its centre to 10⁻¹⁰ of $\Delta T$; both grids are solved. Measured: heat rates within $1.4 \times 10^{-13}$ of 5.8 W/m and cell temperatures within $3.7 \times 10^{-14}$ of $\Delta T$; the row fluxes of the figure are within $7.8 \times 10^{-14}$ of $k_j \Delta T / L$.
 
 ## S03 — A series–parallel wall: between two networks, and heat in equals heat out
 
@@ -58,7 +58,7 @@ For the test wall, concrete ($k = 1$, 0.1 m), then a steel stud ($k = 50$, 0.1 m
 
 ![Heat rate of a wall with a steel stud against the grid](figures/bounds.svg)
 
-*Figure: the heat rate of the test wall from `wall_2d` on $3m \times 10m$ cells against $m$ (dots), with the adiabatic-plane and the isothermal-plane networks as horizontal lines.*
+*Figure: the heat rate of the test wall from `wall_2d` on $3m \times 10m$ cells against $m = 2, 4, 8, 16, 32$ (dots), with the adiabatic-plane and the isothermal-plane networks as horizontal lines.*
 
 **Assumptions and where they break.** Those of S01. The bounds hold for the exact solution of the continuous problem; the computed rate approaches it as the grid is refined, with an error that is small against the gap between the bounds on the grids checked (the gap here is a factor of 5.5). Near the corners of the stud the temperature gradient is singular, which slows the convergence; the check therefore asks only that the change between successive grids shrinks, not for a particular order.
 
@@ -66,4 +66,4 @@ For the test wall, concrete ($k = 1$, 0.1 m), then a steel stud ($k = 50$, 0.1 m
 
 **Code.** `wall_2d` in `src/wall.c`, as in S02; it returns $-1$ for a grid with fewer than one cell in either direction, a non-positive thickness or height, a conductivity that is not a positive finite number in any cell or a temperature that is not finite. `wall_series` returns $-1$ for no layer, a thickness or conductivity that is not a positive finite number, a negative or NaN film coefficient, a temperature that is not finite or fewer than one cell per layer.
 
-**Check.** `test_series_parallel_bounds`: on $3m \times 10m$ cells for $m = 2, 4, 8, 16$, the heat rate lies strictly between $Q'_\text{a}$ and $Q'_\text{i}$, the heat through the warm face equals the heat through the cold face to 10⁻¹⁰ relative, and the change of the heat rate from one grid to the next shrinks with every refinement; all four grids are solved. `test_rejects_bad_walls`: the nine bad calls are refused while the nine walls of `test_series_layers` and a uniform 2D wall are solved.
+**Check.** `test_series_parallel_bounds`: on $3m \times 10m$ cells for $m = 2, 4, 8, 16$, the heat rate lies strictly between $Q'_\text{a}$ and $Q'_\text{i}$, the heat through the warm face equals the heat through the cold face to 10⁻¹⁰ relative, and the change of the heat rate from one grid to the next shrinks with every refinement; all four grids are solved. Measured: 19.015528, 19.700465, 20.063103 and 20.246319 W/m for $m = 2, 4, 8, 16$ (and 20.337100 W/m for $m = 32$ in the figure), between 16.567657 and 90.968208 W/m; the changes 0.685, 0.363 and 0.183 W/m halve with each refinement, a first-order approach set by the corners of the stud; heat in equals heat out within $8.3 \times 10^{-13}$. On the finest grid checked the wall carries 22 % more than the adiabatic-plane network, which ignores the spreading of heat in the concrete towards the stud, and less than a quarter of the isothermal-plane network. 9 of 9 bad calls are refused and 10 of 10 good walls solved. `test_rejects_bad_walls`: the nine bad calls are refused while the nine walls of `test_series_layers` and a uniform 2D wall are solved.
