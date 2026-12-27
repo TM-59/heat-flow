@@ -38,6 +38,18 @@ What `make test` compares with theory (measured on the current code):
 | Heat rate with a tip that gives off heat, 28 fins, 50 cells | within 0.125 % | 0.5 % |
 | Order of the error from 25 to 1600 cells | 1.9987 to 2.0000 | 1.9 to 2.1 |
 
+### Transient conduction and the lumped capacitance model
+
+`slab_cool` follows the temperature inside a cooling slab, and `lumped_cooling` gives the single exponential that replaces it when the Biot number is small ([src/transient.c](src/transient.c), theory in [docs/theory/03-transient-conduction.md](docs/theory/03-transient-conduction.md)).
+
+![The lumped model against the middle and the face of a slab](docs/theory/figures/transient-lumped.svg)
+
+| Check | Measured | Tolerance |
+|---|---|---|
+| Slab against the exact series, $Bi$ = 0.01 to 10 | within $3.1 \times 10^{-5}$ of the initial excess | $1 \times 10^{-3}$ |
+| Lumped model against any point of the slab, $Bi = 0.1$ | at most 2.9 % of the initial excess | 5 % |
+| The same for $Bi = 0.05, 0.02, 0.01$ | at most 1.5 %, 0.64 %, 0.32 % | $\frac12 Bi$ |
+
 ## Running
 
 ```sh

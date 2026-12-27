@@ -20,7 +20,7 @@ $$Bi = \frac{hL}{k}, \qquad Fo = \frac{k t}{\rho c L^2}.$$
 
 **Code.** `slab_cool` in `src/transient.c`: finite volumes on half the slab, the mean of the heat flows at the old and the new time (Crank–Nicolson), a tridiagonal system in every step; `biot_number` returns $Bi$.
 
-**Check.** `test_slab_series`: a steel slab of 20 mm with $Bi$ = 0.01, 0.1, 1, 3, 10 on 100 cells in steps of $2.5 \times 10^{-4}$ of $Fo$: every cell at $Fo$ = 0.1, 0.2, 0.5, 1, 2 is the series (40 terms) within $1 \times 10^{-3}\,\theta_0$. `test_slab_energy`: the heat through the film is the heat the slab loses, to $1 \times 10^{-10}$. `test_transient_refusals`: bad slabs, steps and bodies are refused.
+**Check.** `test_slab_series`: a steel slab of 20 mm with $Bi$ = 0.01, 0.1, 1, 3, 10 on 100 cells in steps of $2.5 \times 10^{-4}$ of $Fo$: every cell at $Fo$ = 0.1, 0.2, 0.5, 1, 2 is the series (40 terms) within $1 \times 10^{-3}\,\theta_0$. `test_slab_energy`: the heat through the film is the heat the slab loses, to $1 \times 10^{-10}$. `test_transient_refusals`: bad slabs, steps and bodies are refused. Measured: within $3.1 \times 10^{-5}\,\theta_0$; heat balance within $2.2 \times 10^{-13}$.
 
 ## S07 — The lumped model, and when it holds
 
@@ -40,4 +40,4 @@ For a slab $hAt / (\rho V c) = Bi\,Fo$, and the lumped temperature differs from 
 
 **Code.** `lumped_cooling` in `src/transient.c`.
 
-**Check.** `test_lumped_agrees`: for $Bi$ = 0.1, 0.05, 0.02, 0.01, over all cells and all times until $Bi\,Fo = 4$, the largest difference is at most $\tfrac12 Bi$, and for $Bi = 0.01$ it is $\tfrac13 Bi$ within 10 % (the outermost cell centre lies half a cell inside the face). `test_lumped_formula`: a steel ball of 10 mm has the time constant $\rho c d / (6h) = 312$ s and has lost half its excess after $\ln 2$ of it.
+**Check.** `test_lumped_agrees`: for $Bi$ = 0.1, 0.05, 0.02, 0.01, over all cells and all times until $Bi\,Fo = 4$, the largest difference is at most $\tfrac12 Bi$, and for $Bi = 0.01$ it is $\tfrac13 Bi$ within 10 % (the outermost cell centre lies half a cell inside the face). `test_lumped_formula`: a steel ball of 10 mm has the time constant $\rho c d / (6h) = 312$ s and has lost half its excess after $\ln 2$ of it. Measured: largest differences 0.0294, 0.0154, 0.0064 and 0.0032 of $\theta_0$, that is 0.294, 0.309, 0.319 and 0.323 times $Bi$.

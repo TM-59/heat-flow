@@ -13,3 +13,9 @@ Written by `make theory-figs` (tests/theory_figs.c); do not edit by hand.
 | fin-profile.svg | m L = 1, H = 0, 50 cells | heat rate 0.761549 of sqrt(h P k A) theta_b |
 | fin-profile.svg | m L = 1, H = 1, 50 cells | heat rate 0.999957 of sqrt(h P k A) theta_b |
 | fin-profile.svg | m L = 1, H = 20, 50 cells | heat rate 1.279011 of sqrt(h P k A) theta_b |
+| transient-slab.svg | Bi = 1, Fo = 0.1 (0.749 s) | innermost cell 0.993101, outermost cell 0.727188 of theta_0 (series 0.993105, 0.727182) |
+| transient-slab.svg | Bi = 1, Fo = 0.3 (2.246 s) | innermost cell 0.891787, outermost cell 0.591792 of theta_0 (series 0.891788, 0.591789) |
+| transient-slab.svg | Bi = 1, Fo = 0.8 (5.990 s) | innermost cell 0.619024, outermost cell 0.405758 of theta_0 (series 0.619021, 0.405755) |
+| transient-slab.svg | Bi = 1, Fo = 2.0 (14.976 s) | innermost cell 0.254669, outermost cell 0.166922 of theta_0 (series 0.254666, 0.166919) |
+| transient-lumped.svg | Bi = 0.1, every 0.01 of Bi Fo | largest difference from the lumped model 0.0294 of theta_0 |
+| transient-lumped.svg | Bi = 1.0, every 0.01 of Bi Fo | largest difference from the lumped model 0.1798 of theta_0 |

@@ -11,6 +11,7 @@ Why the models are correct, from the repository alone: every law and formula the
 
 1. [Steady conduction through composite walls](01-composite-wall.md) — layers in series with surface films, strips in parallel, and the bounds on a wall that is neither
 2. [Heat transfer from fins](02-fins.md) — how much of a fin is worth its metal: the efficiency, and what the tip adds
+3. [Transient conduction and the lumped capacitance model](03-transient-conduction.md) — how a slab cools through, and when one temperature is enough
 
 ## How the pieces depend on each other
 
@@ -20,6 +21,7 @@ flowchart TD
     S02["S02 strips in parallel: Q' = dT sum k_j H_j / L"] --> S03
     S01 --> S04["S04 fin with an insulated tip: efficiency tanh(mL) / (mL)"]
     S04 --> S05["S05 fin whose tip gives off heat"]
+    S06["S06 cooling slab: series in the Biot and Fourier numbers"] --> S07["S07 lumped model: exp(-h A t / (rho V c)), off by at most about Bi / 3"]
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -31,6 +33,8 @@ flowchart TD
 | S03 | In a wall with a layer of strips between two plain layers, the heat rate lies between the adiabatic-plane network (each strip a series path through the whole wall, the paths in parallel) and the isothermal-plane network (the layers in series, the strips in parallel within their layer); the heat entering the warm face equals the heat leaving the cold face, and the computed rate settles as the grid is refined | [1](01-composite-wall.md) | `figures/bounds.svg` | `src/wall.c#wall_2d` | `tests/test_wall.c#test_series_parallel_bounds`, `tests/test_wall.c#test_rejects_bad_walls` |
 | S04 | A straight fin with an insulated tip gives off $Q = \sqrt{hPkA}\,\theta_b \tanh mL$, $m = \sqrt{hP/(kA)}$, the fraction $\tanh(mL)/(mL)$ of a fin as hot as its base | [2](02-fins.md) | `figures/fin-efficiency.svg` | `src/fin.c#fin_solve`, `src/fin.c#fin_efficiency` | `tests/test_fin.c#test_fin_heat_rate`, `tests/test_fin.c#test_fin_refusals` |
 | S05 | With a film $h_t$ on the tip and $H = h_t/(km)$, $Q = \sqrt{hPkA}\,\theta_b (\sinh mL + H\cosh mL)/(\cosh mL + H\sinh mL)$ | [2](02-fins.md) | `figures/fin-profile.svg` | `src/fin.c#fin_solve` | `tests/test_fin.c#test_fin_tip`, `tests/test_fin.c#test_fin_convergence` |
+| S06 | A slab cooled on both faces follows $\theta/\theta_0 = \sum_n C_n \cos(\zeta_n x/L)\,e^{-\zeta_n^2 Fo}$ with $\zeta_n\tan\zeta_n = Bi$ | [3](03-transient-conduction.md) | `figures/transient-slab.svg` | `src/transient.c#slab_cool`, `src/transient.c#biot_number` | `tests/test_transient.c#test_slab_series`, `tests/test_transient.c#test_slab_energy`, `tests/test_transient.c#test_transient_refusals` |
+| S07 | A body that is uniform inside cools as $\theta_0 \exp(-hAt/(\rho Vc))$; a slab differs from that by about $\frac13 Bi\,\theta_0$ at most for a small $Bi$, less than 5 % when $Bi < 0.1$ | [3](03-transient-conduction.md) | `figures/transient-lumped.svg` | `src/transient.c#lumped_cooling` | `tests/test_transient.c#test_lumped_agrees`, `tests/test_transient.c#test_lumped_formula` |
 
 ## Checks and tolerances
 
@@ -46,6 +50,11 @@ A flux error is $\lvert q - q^\text{net} \rvert / \lvert q^\text{net} \rvert$ ag
 | `test_fin_tip` | the same lengths with $H = 0.05, 0.5, 1, 20$: the heat rate | 0.5 % |
 | `test_fin_convergence` | $mL = 2$, $H = 0.5$, 25 to 1600 cells: the order at which the error of the heat rate falls | 1.9 to 2.1 |
 | `test_fin_refusals` | no cells, a base temperature that is not a number, a zero length, a negative film are refused; without a film no heat and no efficiency | exact |
+| `test_slab_series` | a 20 mm steel slab on 100 cells, $Bi = 0.01, 0.1, 1, 3, 10$, $Fo = 0.1, 0.2, 0.5, 1, 2$: every cell against 40 terms of the series | $10^{-3}\,\theta_0$ |
+| `test_slab_energy` | $Bi = 1$, 200 steps: the heat through the film against the heat lost | 10⁻¹⁰ |
+| `test_lumped_agrees` | $Bi = 0.1, 0.05, 0.02, 0.01$ until $Bi\,Fo = 4$: the largest difference between the lumped model and any cell; for $Bi = 0.01$ over $Bi$ against $\frac13$ | $\frac12 Bi$; 10 % |
+| `test_lumped_formula` | a 10 mm steel ball: the time constant 312 s, $1/e$ after it and one half after $\ln 2$ of it | 10⁻¹² |
+| `test_transient_refusals` | bad slabs, cells, steps, times and bodies | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law

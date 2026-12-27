@@ -162,7 +162,7 @@ int main(int argc, char **argv)
     }
     fprintf(values, "# Measured values\n\nWritten by `make theory-figs` (tests/theory_figs.c); "
                     "do not edit by hand.\n\n| Figure | Point | Value |\n|---|---|---|\n");
-    int bad = series() | parallel() | bounds() | figs_fin();
+    int bad = series() | parallel() | bounds() | figs_fin() | figs_transient();
     if (fclose(values) != 0 || bad) {
         fprintf(stderr, "theory_figs: could not write every figure\n");
         return 1;
