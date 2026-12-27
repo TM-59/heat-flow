@@ -33,3 +33,8 @@ Written by `make theory-figs` (tests/theory_figs.c); do not edit by hand.
 | rankine-pressure.svg | 600 C, ideal | efficiency 0.2988 at 0.5 MPa, 0.4322 at 16 MPa |
 | rankine-pressure.svg | 400 C, ideal | efficiency 0.2600 at 0.5 MPa, 0.3982 at 16 MPa |
 | rankine-pressure.svg | 400 C, turbine and pump 0.85 | efficiency 0.2209 at 0.5 MPa, 0.3369 at 16 MPa |
+| brayton-ideal.svg | gamma = 5/3 (helium) | simulated efficiency 0.564725 at r = 8, 0.771347 at r = 40 |
+| brayton-ideal.svg | gamma = 1.4 (air) | simulated efficiency 0.447955 at r = 8, 0.651447 at r = 40 |
+| brayton-ideal.svg | gamma = 1.3 (burnt gas) | simulated efficiency 0.381137 at r = 8, 0.573132 at r = 40 |
+| brayton-work.svg | no losses | best ratio 20.812, 574.57 kJ/kg, efficiency 0.5799 |
+| brayton-work.svg | compressor 0.80, turbine 0.85 | best ratio 10.598, 349.50 kJ/kg, efficiency 0.3347 |

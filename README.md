@@ -78,6 +78,18 @@ What `make test` compares with theory (measured on the current code):
 
 The tolerance is 0.001. The steam table reproduces the check values of the release within $2.9 \times 10^{-9}$ (tolerance $5 \times 10^{-9}$).
 
+### Brayton cycle
+
+`brayton_simulate` follows a gas through compressor, heater and turbine in steps of the pressure, with losses in both machines ([src/brayton.c](src/brayton.c), theory in [docs/theory/06-brayton-cycle.md](docs/theory/06-brayton-cycle.md)).
+
+![Efficiency of the ideal cycle for three gases](docs/theory/figures/brayton-ideal.svg)
+
+| Check | Measured | Tolerance |
+|---|---|---|
+| Ideal efficiency, 18 cycles against $1 - r^{-(\gamma - 1)/\gamma}$ | within $3.3 \times 10^{-12}$ | $1 \times 10^{-8}$ |
+| Net work and efficiency with losses, 18 cycles against the closed forms | within $1.8 \times 10^{-10}$ of the heat | $1 \times 10^{-8}$ |
+| Order of the integration | 4.005 | 4 ± 0.2 |
+
 ## Running
 
 ```sh
@@ -92,7 +104,7 @@ Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard lib
 
 ## Planned models
 
-Thermal and fluid engineering: Steady conduction through composite walls, Heat transfer from fins, Transient conduction and the lumped capacitance model, Heat exchangers by LMTD and ε-NTU, Rankine cycle efficiency, Brayton cycle efficiency, Pipe friction and the Moody chart, Pipe networks by the Hardy Cross method, Radiation between surfaces.
+Thermal and fluid engineering: Pipe friction and the Moody chart, Pipe networks by the Hardy Cross method, Radiation between surfaces.
 
 ## License
 

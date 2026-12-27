@@ -15,5 +15,6 @@ int figs_fin(void);
 int figs_transient(void);
 int figs_exchanger(void);
 int figs_rankine(void);
+int figs_brayton(void);
 
 #endif

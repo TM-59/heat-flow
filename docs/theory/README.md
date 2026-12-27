@@ -14,6 +14,7 @@ Why the models are correct, from the repository alone: every law and formula the
 3. [Transient conduction and the lumped capacitance model](03-transient-conduction.md) — how a slab cools through, and when one temperature is enough
 4. [Heat exchangers by LMTD and ε-NTU](04-heat-exchangers.md) — the same heat rate from the outlet temperatures and from the size of the surface
 5. [Rankine cycle efficiency](05-rankine-cycle.md) — a steam power plant from the steam table: ideal, and with losses in turbine and pump
+6. [Brayton cycle efficiency](06-brayton-cycle.md) — a gas turbine followed in steps of the pressure: ideal, and with losses
 
 ## How the pieces depend on each other
 
@@ -26,6 +27,7 @@ flowchart TD
     S06["S06 cooling slab: series in the Biot and Fourier numbers"] --> S07["S07 lumped model: exp(-h A t / (rho V c)), off by at most about Bi / 3"]
     S08["S08 effectiveness from NTU and C_r"] --> S09["S09 U A F dT_lm gives the same heat rate"]
     S10["S10 ideal Rankine cycle"] --> S11["S11 losses in turbine and pump"]
+    S12["S12 ideal Brayton cycle"] --> S13["S13 losses and the best pressure ratio"]
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -43,6 +45,8 @@ flowchart TD
 | S09 | $Q = UA\,F\,\Delta T_{lm}$ with the outlets that belong to $Q$ has the $Q$ of S08 as its solution | [4](04-heat-exchangers.md) | `figures/hx-balance.svg` | `src/exchanger.c#hx_surface_rate`, `src/exchanger.c#hx_duty_lmtd` | `tests/test_exchanger.c#test_hx_methods_agree` |
 | S10 | $\eta = 1 - (h_2 - h_3)/(h_1 - h_4)$ with $s_2 = s_1$, $s_4 = s_3$ | [5](05-rankine-cycle.md) | `figures/rankine-ts.svg` | `src/rankine.c#rankine`, `src/steam.c#steam_saturated`, `src/steam.c#steam_saturation_temperature`, `src/steam.c#steam_saturation_pressure`, `src/steam.c#steam_state`, `src/steam.c#steam_at_entropy` | `tests/test_rankine.c#test_rankine_examples`, `tests/test_rankine.c#test_rankine_states`, `tests/test_rankine.c#test_rankine_balance`, `tests/test_rankine.c#test_rankine_refusals` |
 | S11 | $h_1 - h_2 = \eta_t(h_1 - h_{2s})$ and $h_4 - h_3 = (h_{4s} - h_3)/\eta_p$ | [5](05-rankine-cycle.md) | `figures/rankine-pressure.svg` | `src/rankine.c#rankine`, `src/steam.c#steam_at_enthalpy` | `tests/test_rankine.c#test_rankine_examples`, `tests/test_rankine.c#test_rankine_losses` |
+| S12 | $\eta = 1 - r^{-(\gamma - 1)/\gamma}$ | [6](06-brayton-cycle.md) | `figures/brayton-ideal.svg` | `src/brayton.c#brayton_simulate`, `src/brayton.c#brayton_ideal_efficiency` | `tests/test_brayton.c#test_brayton_ideal`, `tests/test_brayton.c#test_brayton_order`, `tests/test_brayton.c#test_brayton_temperatures`, `tests/test_brayton.c#test_brayton_refusals` |
+| S13 | $w/c_p = \eta_t T_3(1 - 1/\rho) - T_1(\rho - 1)/\eta_c$, greatest at $\rho^2 = \eta_c\eta_t T_3/T_1$ | [6](06-brayton-cycle.md) | `figures/brayton-work.svg` | `src/brayton.c#brayton_simulate`, `src/brayton.c#brayton_best_ratio` | `tests/test_brayton.c#test_brayton_losses`, `tests/test_brayton.c#test_brayton_best_ratio` |
 
 ## Checks and tolerances
 
@@ -75,6 +79,12 @@ A flux error is $\lvert q - q^\text{net} \rvert / \lvert q^\text{net} \rvert$ ag
 | `test_rankine_balance` | heat in − heat out against the net work; entropy constant or rising; less than Carnot's efficiency | 10⁻¹²; exact |
 | `test_rankine_losses` | work of the turbine × 0.85 and of the pump / 0.85 | 10⁻¹⁰ |
 | `test_rankine_refusals` | reversed pressures, wet inlet, bad efficiencies, pressures out of range | exact |
+| `test_brayton_ideal` | 18 ideal cycles ($\gamma$ 1.3, 1.4, 5/3; ratios 1.5 to 40) simulated in 4000 steps: efficiency against $1 - r^{-(\gamma - 1)/\gamma}$ | 10⁻⁸ |
+| `test_brayton_order` | order of the error for 100 and 200 steps against 4 | 0.05 (relative) |
+| `test_brayton_temperatures` | other temperatures and $c_p$: the same efficiency; heat in − heat out against the net work | 10⁻¹² |
+| `test_brayton_losses` | the 18 cycles with $\eta_c = 0.80$, $\eta_t = 0.85$: net work over the heat supplied, and efficiency, against the closed forms; below the ideal efficiency | 10⁻⁸; exact |
+| `test_brayton_best_ratio` | the ratio with the most work among 401 simulated ones, with and without losses | 0.0015 |
+| `test_brayton_refusals` | bad steps, gases, ratios and efficiencies; a compressor that alone reaches the turbine inlet temperature; no ratio with net work | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law
