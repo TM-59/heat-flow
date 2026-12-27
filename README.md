@@ -26,6 +26,18 @@ What `make test` compares with theory (measured on the current code):
 | The same wall: heat in against heat out; change between grids | within $8.3 \times 10^{-13}$; 0.685, 0.363, 0.183 W/m | equal; shrinking | 10⁻¹⁰; strictly shrinking |
 | Bad walls | 9 of 9 refused, 10 of 10 good walls solved | refused | exact |
 
+### Fins
+
+`fin_solve` computes the temperature along a straight fin and the heat it takes from its base by the finite-volume method, and `fin_efficiency` compares that with a fin as hot as its base everywhere ([src/fin.c](src/fin.c), theory in [docs/theory/02-fins.md](docs/theory/02-fins.md)).
+
+![Efficiency of a straight fin against mL](docs/theory/figures/fin-efficiency.svg)
+
+| Check | Measured | Tolerance |
+|---|---|---|
+| Heat rate and efficiency $\tanh(mL)/(mL)$, $mL = 0.1$ to 5, 50 cells | within 0.125 % | 0.5 % |
+| Heat rate with a tip that gives off heat, 28 fins, 50 cells | within 0.125 % | 0.5 % |
+| Order of the error from 25 to 1600 cells | 1.9987 to 2.0000 | 1.9 to 2.1 |
+
 ## Running
 
 ```sh

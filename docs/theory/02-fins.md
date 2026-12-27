@@ -22,7 +22,7 @@ $$\eta = \frac{\tanh mL}{mL}.$$
 
 **Code.** `fin_solve` in `src/fin.c` balances the heat of every cell (conductance $kA/\Delta x$ between centres, half a cell to the base, $hP\Delta x$ to the fluid) and solves the tridiagonal system; `fin_efficiency` divides by the ideal heat rate.
 
-**Check.** `test_fin_heat_rate`: an aluminium pin of 5 mm diameter ($k = 200$, $h = 40$) with $mL = 0.1, 0.3, 0.7, 1, 2, 3, 5$ on 50 cells: heat rate and efficiency are the closed forms within 0.5 %, and every cell temperature within 0.5 % of $\theta_b$. `test_fin_refusals`: bad fins are refused; a fin without a film gives off nothing and has no efficiency.
+**Check.** `test_fin_heat_rate`: an aluminium pin of 5 mm diameter ($k = 200$, $h = 40$) with $mL = 0.1, 0.3, 0.7, 1, 2, 3, 5$ on 50 cells: heat rate and efficiency are the closed forms within 0.5 %, and every cell temperature within 0.5 % of $\theta_b$. `test_fin_refusals`: bad fins are refused; a fin without a film gives off nothing and has no efficiency. Measured: heat rate and efficiency within 0.125 %, temperatures within 0.12 % of $\theta_b$.
 
 ## S05 — A tip that gives off heat
 
@@ -42,4 +42,4 @@ For $H < 1$ the tip adds heat, for $H = 1$ the fin acts as if it were endless ($
 
 **Code.** `fin_solve` in `src/fin.c`; the tip is joined to the fluid by half a cell in series with $h_t A$.
 
-**Check.** `test_fin_tip`: the seven lengths of S04 with $H = 0.05, 0.5, 1, 20$ on 50 cells: the heat rate is the closed form within 0.5 %. `test_fin_convergence`: for $mL = 2$, $H = 0.5$, from 25 to 1600 cells the error falls with an order between 1.9 and 2.1 at every halving.
+**Check.** `test_fin_tip`: the seven lengths of S04 with $H = 0.05, 0.5, 1, 20$ on 50 cells: the heat rate is the closed form within 0.5 %. `test_fin_convergence`: for $mL = 2$, $H = 0.5$, from 25 to 1600 cells the error falls with an order between 1.9 and 2.1 at every halving. Measured: within 0.125 %; order 1.9987 to 2.0000.

@@ -1,6 +1,6 @@
 /* Regenerates the figures of docs/theory and the measured values quoted there:
  *   ./theory_figs docs/theory/figures
- * Every temperature and heat rate is computed by src/wall.c; nothing is drawn by hand. */
+ * Everything is computed by the models in src/; nothing is drawn by hand. */
 #include "../src/wall.h"
 #include "../src/svg.h"
 #include "figs.h"
@@ -162,7 +162,7 @@ int main(int argc, char **argv)
     }
     fprintf(values, "# Measured values\n\nWritten by `make theory-figs` (tests/theory_figs.c); "
                     "do not edit by hand.\n\n| Figure | Point | Value |\n|---|---|---|\n");
-    int bad = series() | parallel() | bounds();
+    int bad = series() | parallel() | bounds() | figs_fin();
     if (fclose(values) != 0 || bad) {
         fprintf(stderr, "theory_figs: could not write every figure\n");
         return 1;
