@@ -42,4 +42,4 @@ and no ratio gives net work when $\eta_c \eta_t T_3 \le T_1$.
 
 **Code.** `brayton_simulate` and `brayton_best_ratio` in `src/brayton.c`.
 
-**Check.** `test_brayton_losses`: for the gases and ratios of S12 with $\eta_c = 0.80$ and $\eta_t = 0.85$ between 300 K and 1700 K, work and efficiency agree with the closed forms to $10^{-8}$ of the heat supplied, and each efficiency is below the ideal one. (The ratio 40 with $\gamma = 5/3$ is refused, since the compressor alone passes 1700 K.) `test_brayton_best_ratio`: among 401 simulated cycles from 0.8 to 1.2 of $r_{best}$, the one with the most work is within 0.15 % of $r_{best}$, with and without losses.
+**Check.** `test_brayton_losses`: for the gases and ratios of S12 with $\eta_c = 0.80$ and $\eta_t = 0.85$ between 300 K and 1700 K, work and efficiency agree with the closed forms to $10^{-8}$ of the heat supplied, and each efficiency is below the ideal one. `test_brayton_best_ratio`: among 401 simulated cycles from 0.8 to 1.2 of $r_{best}$, the one with the most work is within 0.15 % of $r_{best}$, with and without losses.

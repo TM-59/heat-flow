@@ -81,8 +81,7 @@ static void test_brayton_losses(void)
         lower += r.efficiency < 1 - 1 / rho;
         compared++;
     }
-    /* helium at 40 : 1 leaves the compressor too hot */
-    CHECK(compared == GASES * RATIOS - 1);
+    CHECK(compared == GASES * RATIOS);
     CHECK(lower == compared);
     CHECK_LE(err, 1e-8);
 }
