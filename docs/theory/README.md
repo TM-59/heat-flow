@@ -13,6 +13,7 @@ Why the models are correct, from the repository alone: every law and formula the
 2. [Heat transfer from fins](02-fins.md) — how much of a fin is worth its metal: the efficiency, and what the tip adds
 3. [Transient conduction and the lumped capacitance model](03-transient-conduction.md) — how a slab cools through, and when one temperature is enough
 4. [Heat exchangers by LMTD and ε-NTU](04-heat-exchangers.md) — the same heat rate from the outlet temperatures and from the size of the surface
+5. [Rankine cycle efficiency](05-rankine-cycle.md) — a steam power plant from the steam table: ideal, and with losses in turbine and pump
 
 ## How the pieces depend on each other
 
@@ -24,6 +25,7 @@ flowchart TD
     S04 --> S05["S05 fin whose tip gives off heat"]
     S06["S06 cooling slab: series in the Biot and Fourier numbers"] --> S07["S07 lumped model: exp(-h A t / (rho V c)), off by at most about Bi / 3"]
     S08["S08 effectiveness from NTU and C_r"] --> S09["S09 U A F dT_lm gives the same heat rate"]
+    S10["S10 ideal Rankine cycle"] --> S11["S11 losses in turbine and pump"]
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -39,6 +41,8 @@ flowchart TD
 | S07 | A body that is uniform inside cools as $\theta_0 \exp(-hAt/(\rho Vc))$; a slab differs from that by about $\frac13 Bi\,\theta_0$ at most for a small $Bi$, less than 5 % when $Bi < 0.1$ | [3](03-transient-conduction.md) | `figures/transient-lumped.svg` | `src/transient.c#lumped_cooling` | `tests/test_transient.c#test_lumped_agrees`, `tests/test_transient.c#test_lumped_formula` |
 | S08 | $Q = \varepsilon C_\min(T_{h,in} - T_{c,in})$ with $\varepsilon(NTU, C_r)$ in closed form for parallel flow, counterflow and one shell pass with two tube passes | [4](04-heat-exchangers.md) | `figures/hx-effectiveness.svg` | `src/exchanger.c#hx_effectiveness`, `src/exchanger.c#hx_duty_ntu` | `tests/test_exchanger.c#test_hx_streams`, `tests/test_exchanger.c#test_hx_limits`, `tests/test_exchanger.c#test_hx_refusals` |
 | S09 | $Q = UA\,F\,\Delta T_{lm}$ with the outlets that belong to $Q$ has the $Q$ of S08 as its solution | [4](04-heat-exchangers.md) | `figures/hx-balance.svg` | `src/exchanger.c#hx_surface_rate`, `src/exchanger.c#hx_duty_lmtd` | `tests/test_exchanger.c#test_hx_methods_agree` |
+| S10 | $\eta = 1 - (h_2 - h_3)/(h_1 - h_4)$ with $s_2 = s_1$, $s_4 = s_3$ | [5](05-rankine-cycle.md) | `figures/rankine-ts.svg` | `src/rankine.c#rankine`, `src/steam.c#steam_saturated`, `src/steam.c#steam_saturation_temperature`, `src/steam.c#steam_saturation_pressure`, `src/steam.c#steam_state`, `src/steam.c#steam_at_entropy` | `tests/test_rankine.c#test_rankine_examples`, `tests/test_rankine.c#test_rankine_states`, `tests/test_rankine.c#test_rankine_balance`, `tests/test_rankine.c#test_rankine_refusals` |
+| S11 | $h_1 - h_2 = \eta_t(h_1 - h_{2s})$ and $h_4 - h_3 = (h_{4s} - h_3)/\eta_p$ | [5](05-rankine-cycle.md) | `figures/rankine-pressure.svg` | `src/rankine.c#rankine`, `src/steam.c#steam_at_enthalpy` | `tests/test_rankine.c#test_rankine_examples`, `tests/test_rankine.c#test_rankine_losses` |
 
 ## Checks and tolerances
 
@@ -63,6 +67,14 @@ A flux error is $\lvert q - q^\text{net} \rvert / \lvert q^\text{net} \rvert$ ag
 | `test_hx_streams` | parallel flow and counterflow, 72 exchangers: both streams integrated in 2000 Runge–Kutta steps against the outlets, over the inlet difference | 10⁻⁹ |
 | `test_hx_limits` | $C_r = 0$, $C_r = 1$, $NTU = 100$ against their limits; $C_r = 1 - 10^{-9}$ against $C_r = 1$; the order of the three arrangements | 10⁻¹²; 10⁻⁸; exact |
 | `test_hx_refusals` | negative $NTU$, $C_r > 1$, unknown arrangements, bad streams, heat rates out of range; equal inlets give no heat | exact |
+| `test_steam_printed_states`, `test_steam_boiling_line` | $v$, $h$, $s$ at six states and six points of the boiling line against the nine digits printed in IAPWS R7-97(2012) | 5 × 10⁻⁹ |
+| `test_steam_consistent` | 41 pressures from 1 kPa to 16 MPa: equal $h - Ts$ of boiling liquid and dry vapour, over the heat of evaporation; states found again from $s$ and $h$ | 5 × 10⁻⁴; 10⁻¹⁰ |
+| `test_steam_refusals` | temperatures and pressures outside the regions, unreachable entropies and enthalpies | exact |
+| `test_rankine_examples` | six worked examples of Çengel and Boles and of Moran and Shapiro: thermal efficiency against the printed three digits | 0.001 (absolute) |
+| `test_rankine_states` | the four enthalpies and the inlet entropy of one of them | 1 kJ/kg; 0.002 kJ/(kg K) |
+| `test_rankine_balance` | heat in − heat out against the net work; entropy constant or rising; less than Carnot's efficiency | 10⁻¹²; exact |
+| `test_rankine_losses` | work of the turbine × 0.85 and of the pump / 0.85 | 10⁻¹⁰ |
+| `test_rankine_refusals` | reversed pressures, wet inlet, bad efficiencies, pressures out of range | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law

@@ -61,6 +61,23 @@ What `make test` compares with theory (measured on the current code):
 | Heat rate of 216 exchangers by both methods | equal within $4.5 \times 10^{-16}$ (relative) | $1 \times 10^{-9}$ |
 | Streams integrated along the exchanger, 72 cases | outlets within $8.3 \times 10^{-14}$ of the inlet difference | $1 \times 10^{-9}$ |
 
+### Rankine cycle
+
+`rankine` computes the works, the heats and the efficiency of a steam plant from the two pressures, the inlet temperature and the efficiencies of turbine and pump ([src/rankine.c](src/rankine.c), theory in [docs/theory/05-rankine-cycle.md](docs/theory/05-rankine-cycle.md)). The steam table is built in: IAPWS-IF97 for liquid, vapour and the boiling line ([src/steam.c](src/steam.c)).
+
+![An ideal Rankine cycle in the T-s diagram](docs/theory/figures/rankine-ts.svg)
+
+| Worked example | Model | Printed |
+|---|---|---|
+| Çengel and Boles 10-1: 3 MPa, 350 °C, 75 kPa | 0.2602 | 0.260 |
+| Çengel and Boles 10-3: 3 MPa, 350 °C, 10 kPa | 0.3344 | 0.334 |
+| 3 MPa, 600 °C, 10 kPa | 0.3726 | 0.373 |
+| 15 MPa, 600 °C, 10 kPa | 0.4303 | 0.430 |
+| Moran and Shapiro 8.1: 8 MPa saturated, 8 kPa | 0.3708 | 0.371 |
+| Moran and Shapiro 8.2: the same, turbine and pump 85 % | 0.3144 | 0.314 |
+
+The tolerance is 0.001. The steam table reproduces the check values of the release within $2.9 \times 10^{-9}$ (tolerance $5 \times 10^{-9}$).
+
 ## Running
 
 ```sh

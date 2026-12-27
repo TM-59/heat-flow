@@ -14,5 +14,6 @@ const char *fig_path(const char *name);
 int figs_fin(void);
 int figs_transient(void);
 int figs_exchanger(void);
+int figs_rankine(void);
 
 #endif

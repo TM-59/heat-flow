@@ -20,7 +20,7 @@ and in the ideal cycle turbine and pump keep the entropy, $s_2 = s_1$ and $s_4 =
 
 **Code.** `rankine` in `src/rankine.c`; the states come from `steam_saturated`, `steam_state` and `steam_at_entropy` in `src/steam.c`.
 
-**Check.** `test_rankine_examples`: five ideal cycles from the worked examples of the two textbooks (3 MPa and 350 °C to 75 kPa; 3 MPa and 350 °C, 3 MPa and 600 °C, 15 MPa and 600 °C to 10 kPa; saturated vapour at 8 MPa to 8 kPa): the efficiency is the printed one, 0.260, 0.334, 0.373, 0.430 and 0.371, within 0.001. `test_rankine_states`: the enthalpies of the last cycle are the printed ones within 1 kJ/kg. `test_rankine_balance`: $q_{in} - q_{out} = w_t - w_p$ to $10^{-12}$, constant entropy in the ideal machines, and less than Carnot's efficiency. `test_rankine_refusals`: a condenser above the boiler, an inlet below the boiling point, bad efficiencies and pressures beyond the range are refused. The steam table itself is checked by `tests/test_steam.c` against the values the release prints for that purpose.
+**Check.** `test_rankine_examples`: five ideal cycles from the worked examples of the two textbooks (3 MPa and 350 °C to 75 kPa; 3 MPa and 350 °C, 3 MPa and 600 °C, 15 MPa and 600 °C to 10 kPa; saturated vapour at 8 MPa to 8 kPa): the efficiency is the printed one, 0.260, 0.334, 0.373, 0.430 and 0.371, within 0.001. Measured: 0.2602, 0.3344, 0.3726, 0.4303, 0.3708. `test_rankine_states`: the enthalpies of the last cycle are the printed ones within 1 kJ/kg. `test_rankine_balance`: $q_{in} - q_{out} = w_t - w_p$ to $10^{-12}$, constant entropy in the ideal machines, and less than Carnot's efficiency. `test_rankine_refusals`: a condenser above the boiler, an inlet below the boiling point, bad efficiencies and pressures beyond the range are refused. The steam table itself is checked by `tests/test_steam.c` against the values the release prints for that purpose.
 
 ## S11 — Losses in the turbine and the pump
 
@@ -40,4 +40,4 @@ The entropy rises in both machines, and the efficiency falls nearly in proportio
 
 **Code.** `rankine` in `src/rankine.c` uses the ideal machines first and `steam_at_enthalpy` for the real states.
 
-**Check.** `test_rankine_examples`: the cycle of saturated vapour at 8 MPa with both efficiencies 0.85 has the printed 0.314 within 0.001. `test_rankine_losses`: against the ideal cycle, the turbine gives 0.85 times and the pump takes 1/0.85 times the work, to $10^{-10}$.
+**Check.** `test_rankine_examples`: the cycle of saturated vapour at 8 MPa with both efficiencies 0.85 has the printed 0.314 within 0.001. Measured: 0.3144. `test_rankine_losses`: against the ideal cycle, the turbine gives 0.85 times and the pump takes 1/0.85 times the work, to $10^{-10}$.

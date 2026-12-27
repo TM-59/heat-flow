@@ -25,3 +25,11 @@ Written by `make theory-figs` (tests/theory_figs.c); do not edit by hand.
 | hx-balance.svg | parallel flow, C = 800 and 1600 W/K, U A = 1600 W/K, 90 and 15 C | 38.008517265 kW by NTU, 38.008517265 kW by LMTD |
 | hx-balance.svg | counterflow, C = 800 and 1600 W/K, U A = 1600 W/K, 90 and 15 C | 46.476019586 kW by NTU, 46.476019586 kW by LMTD |
 | hx-balance.svg | one shell pass, two tube passes, C = 800 and 1600 W/K, U A = 1600 W/K, 90 and 15 C | 41.585527903 kW by NTU, 41.585527903 kW by LMTD |
+| rankine-ts.svg | state 1 | 3.0000 MPa, 350.00 C, h = 3116.06 kJ/kg, s = 6.7449 kJ/(kg K) |
+| rankine-ts.svg | state 2 | 0.0100 MPa, 45.81 C, h = 2136.08 kJ/kg, s = 6.7449 kJ/(kg K) |
+| rankine-ts.svg | state 3 | 0.0100 MPa, 45.81 C, h = 191.81 kJ/kg, s = 0.6492 kJ/(kg K) |
+| rankine-ts.svg | state 4 | 3.0000 MPa, 45.91 C, h = 194.83 kJ/kg, s = 0.6492 kJ/(kg K) |
+| rankine-ts.svg | cycle | efficiency 0.33444, vapour fraction 0.8128 after the turbine |
+| rankine-pressure.svg | 600 C, ideal | efficiency 0.2988 at 0.5 MPa, 0.4322 at 16 MPa |
+| rankine-pressure.svg | 400 C, ideal | efficiency 0.2600 at 0.5 MPa, 0.3982 at 16 MPa |
+| rankine-pressure.svg | 400 C, turbine and pump 0.85 | efficiency 0.2209 at 0.5 MPa, 0.3369 at 16 MPa |
