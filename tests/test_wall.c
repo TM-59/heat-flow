@@ -8,12 +8,6 @@
 
 enum { MAXL = 4, NX = 48, NY = 160 };
 
-/* The larger of m and d, and NaN when either is NaN (fmax would drop it and let a NaN pass). */
-static double worse(double m, double d)
-{
-    return (isnan(m) || isnan(d)) ? NAN : (d <= m ? m : d);
-}
-
 /* worse keeps a NaN held in either argument, so an error seeded with NaN for a refused call stays
  * NaN after finite values are folded in. */
 static void test_worse_keeps_nan(void)

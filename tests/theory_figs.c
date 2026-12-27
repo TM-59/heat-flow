@@ -1,19 +1,20 @@
 /* Regenerates the figures of docs/theory and the measured values quoted there:
  *   ./theory_figs docs/theory/figures
- * Every temperature and heat rate is computed by src/wall.c; nothing is drawn by hand. */
+ * Everything is computed by the models in src/; nothing is drawn by hand. */
 #include "../src/wall.h"
 #include "../src/svg.h"
+#include "figs.h"
 
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
 static char dir[512];
-static FILE *values;
+FILE *values;
 
 enum { NX = 96, NY = 320 };
 
-static const char *path(const char *name)
+const char *fig_path(const char *name)
 {
     static char buf[600];
     snprintf(buf, sizeof buf, "%s/%s", dir, name);
@@ -59,7 +60,7 @@ static int series(void)
                    {"wall_series, 7 cells per layer", x + 1, faces, 4, "#d62728", SVG_DOTS}};
     Chart ch = {"Temperature through a three-layer wall", "x (m)", "temperature (C)", -0.05, 0.35,
                 -10, 30, NULL, 0, 4};
-    return svg_plot(path("series.svg"), &ch, s, 2);
+    return svg_plot(fig_path("series.svg"), &ch, s, 2);
 }
 
 /* S02: heat flux through the warm face of the stud wall against the height. */
@@ -102,7 +103,7 @@ static int parallel(void)
                    {"wall_2d, 20 x 50 cells", y, qm, PY, "#d62728", SVG_DOTS}};
     Chart ch = {"Heat flux through studs and insulation side by side", "height y (m)",
                 "heat flux at the warm face (W/m^2)", 0, 1, 0, 20, NULL, 0, 5};
-    return svg_plot(path("parallel.svg"), &ch, s, 2);
+    return svg_plot(fig_path("parallel.svg"), &ch, s, 2);
 }
 
 /* S03: the heat rate of the thermal bridge against the grid, between the two networks. */
@@ -144,7 +145,7 @@ static int bounds(void)
                    {"adiabatic planes (lower)", bx, ba, 2, "#1f77b4", SVG_LINE}};
     Chart ch = {"Heat rate of a wall with a steel stud against the grid", "m (3m x 10m cells)",
                 "heat rate Q' (W/m)", 0, 40, 0, 120, NULL, 0, 4};
-    return svg_plot(path("bounds.svg"), &ch, s, 3);
+    return svg_plot(fig_path("bounds.svg"), &ch, s, 3);
 }
 
 int main(int argc, char **argv)
@@ -154,14 +155,14 @@ int main(int argc, char **argv)
         return 2;
     }
     strcpy(dir, argv[1]);
-    values = fopen(path("values.md"), "w");
+    values = fopen(fig_path("values.md"), "w");
     if (!values) {
         perror("values.md");
         return 1;
     }
     fprintf(values, "# Measured values\n\nWritten by `make theory-figs` (tests/theory_figs.c); "
                     "do not edit by hand.\n\n| Figure | Point | Value |\n|---|---|---|\n");
-    int bad = series() | parallel() | bounds();
+    int bad = series() | parallel() | bounds() | figs_fin() | figs_transient() | figs_exchanger() | figs_rankine() | figs_brayton();
     if (fclose(values) != 0 || bad) {
         fprintf(stderr, "theory_figs: could not write every figure\n");
         return 1;
