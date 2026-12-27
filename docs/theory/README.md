@@ -12,6 +12,7 @@ Why the models are correct, from the repository alone: every law and formula the
 1. [Steady conduction through composite walls](01-composite-wall.md) — layers in series with surface films, strips in parallel, and the bounds on a wall that is neither
 2. [Heat transfer from fins](02-fins.md) — how much of a fin is worth its metal: the efficiency, and what the tip adds
 3. [Transient conduction and the lumped capacitance model](03-transient-conduction.md) — how a slab cools through, and when one temperature is enough
+4. [Heat exchangers by LMTD and ε-NTU](04-heat-exchangers.md) — the same heat rate from the outlet temperatures and from the size of the surface
 
 ## How the pieces depend on each other
 
@@ -22,6 +23,7 @@ flowchart TD
     S01 --> S04["S04 fin with an insulated tip: efficiency tanh(mL) / (mL)"]
     S04 --> S05["S05 fin whose tip gives off heat"]
     S06["S06 cooling slab: series in the Biot and Fourier numbers"] --> S07["S07 lumped model: exp(-h A t / (rho V c)), off by at most about Bi / 3"]
+    S08["S08 effectiveness from NTU and C_r"] --> S09["S09 U A F dT_lm gives the same heat rate"]
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -35,6 +37,8 @@ flowchart TD
 | S05 | With a film $h_t$ on the tip and $H = h_t/(km)$, $Q = \sqrt{hPkA}\,\theta_b (\sinh mL + H\cosh mL)/(\cosh mL + H\sinh mL)$ | [2](02-fins.md) | `figures/fin-profile.svg` | `src/fin.c#fin_solve` | `tests/test_fin.c#test_fin_tip`, `tests/test_fin.c#test_fin_convergence` |
 | S06 | A slab cooled on both faces follows $\theta/\theta_0 = \sum_n C_n \cos(\zeta_n x/L)\,e^{-\zeta_n^2 Fo}$ with $\zeta_n\tan\zeta_n = Bi$ | [3](03-transient-conduction.md) | `figures/transient-slab.svg` | `src/transient.c#slab_cool`, `src/transient.c#biot_number` | `tests/test_transient.c#test_slab_series`, `tests/test_transient.c#test_slab_energy`, `tests/test_transient.c#test_transient_refusals` |
 | S07 | A body that is uniform inside cools as $\theta_0 \exp(-hAt/(\rho Vc))$; a slab differs from that by about $\frac13 Bi\,\theta_0$ at most for a small $Bi$, less than 5 % when $Bi < 0.1$ | [3](03-transient-conduction.md) | `figures/transient-lumped.svg` | `src/transient.c#lumped_cooling` | `tests/test_transient.c#test_lumped_agrees`, `tests/test_transient.c#test_lumped_formula` |
+| S08 | $Q = \varepsilon C_\min(T_{h,in} - T_{c,in})$ with $\varepsilon(NTU, C_r)$ in closed form for parallel flow, counterflow and one shell pass with two tube passes | [4](04-heat-exchangers.md) | `figures/hx-effectiveness.svg` | `src/exchanger.c#hx_effectiveness`, `src/exchanger.c#hx_duty_ntu` | `tests/test_exchanger.c#test_hx_streams`, `tests/test_exchanger.c#test_hx_limits`, `tests/test_exchanger.c#test_hx_refusals` |
+| S09 | $Q = UA\,F\,\Delta T_{lm}$ with the outlets that belong to $Q$ has the $Q$ of S08 as its solution | [4](04-heat-exchangers.md) | `figures/hx-balance.svg` | `src/exchanger.c#hx_surface_rate`, `src/exchanger.c#hx_duty_lmtd` | `tests/test_exchanger.c#test_hx_methods_agree` |
 
 ## Checks and tolerances
 
@@ -55,6 +59,10 @@ A flux error is $\lvert q - q^\text{net} \rvert / \lvert q^\text{net} \rvert$ ag
 | `test_lumped_agrees` | $Bi = 0.1, 0.05, 0.02, 0.01$ until $Bi\,Fo = 4$: the largest difference between the lumped model and any cell; for $Bi = 0.01$ over $Bi$ against $\frac13$ | $\frac12 Bi$; 10 % |
 | `test_lumped_formula` | a 10 mm steel ball: the time constant 312 s, $1/e$ after it and one half after $\ln 2$ of it | 10⁻¹² |
 | `test_transient_refusals` | bad slabs, cells, steps, times and bodies | exact |
+| `test_hx_methods_agree` | 216 exchangers (three arrangements, $NTU$ 0.1 to 5, $C_r$ 0.05 to 1, either stream with $C_\min$): the heat rate by $\varepsilon$-NTU against that by the log mean temperature difference | 10⁻⁹ |
+| `test_hx_streams` | parallel flow and counterflow, 72 exchangers: both streams integrated in 2000 Runge–Kutta steps against the outlets, over the inlet difference | 10⁻⁹ |
+| `test_hx_limits` | $C_r = 0$, $C_r = 1$, $NTU = 100$ against their limits; $C_r = 1 - 10^{-9}$ against $C_r = 1$; the order of the three arrangements | 10⁻¹²; 10⁻⁸; exact |
+| `test_hx_refusals` | negative $NTU$, $C_r > 1$, unknown arrangements, bad streams, heat rates out of range; equal inlets give no heat | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law

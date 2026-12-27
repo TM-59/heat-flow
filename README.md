@@ -50,6 +50,17 @@ What `make test` compares with theory (measured on the current code):
 | Lumped model against any point of the slab, $Bi = 0.1$ | at most 2.9 % of the initial excess | 5 % |
 | The same for $Bi = 0.05, 0.02, 0.01$ | at most 1.5 %, 0.64 %, 0.32 % | $\frac12 Bi$ |
 
+### Heat exchangers
+
+`hx_duty_ntu` takes the heat rate from the effectiveness, `hx_duty_lmtd` solves for it with the log mean temperature difference, for parallel flow, counterflow and one shell pass with two tube passes ([src/exchanger.c](src/exchanger.c), theory in [docs/theory/04-heat-exchangers.md](docs/theory/04-heat-exchangers.md)).
+
+![Effectiveness of three arrangements](docs/theory/figures/hx-effectiveness.svg)
+
+| Check | Measured | Tolerance |
+|---|---|---|
+| Heat rate of 216 exchangers by both methods | equal within $4.5 \times 10^{-16}$ (relative) | $1 \times 10^{-9}$ |
+| Streams integrated along the exchanger, 72 cases | outlets within $8.3 \times 10^{-14}$ of the inlet difference | $1 \times 10^{-9}$ |
+
 ## Running
 
 ```sh

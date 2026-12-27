@@ -19,3 +19,9 @@ Written by `make theory-figs` (tests/theory_figs.c); do not edit by hand.
 | transient-slab.svg | Bi = 1, Fo = 2.0 (14.976 s) | innermost cell 0.254669, outermost cell 0.166922 of theta_0 (series 0.254666, 0.166919) |
 | transient-lumped.svg | Bi = 0.1, every 0.01 of Bi Fo | largest difference from the lumped model 0.0294 of theta_0 |
 | transient-lumped.svg | Bi = 1.0, every 0.01 of Bi Fo | largest difference from the lumped model 0.1798 of theta_0 |
+| hx-effectiveness.svg | parallel flow, C_r = 1 | effectiveness 0.490842 at NTU = 2, 0.499997 at NTU = 6 |
+| hx-effectiveness.svg | counterflow, C_r = 1 | effectiveness 0.666667 at NTU = 2, 0.857143 at NTU = 6 |
+| hx-effectiveness.svg | one shell pass, two tube passes, C_r = 1 | effectiveness 0.556810 at NTU = 2, 0.585686 at NTU = 6 |
+| hx-balance.svg | parallel flow, C = 800 and 1600 W/K, U A = 1600 W/K, 90 and 15 C | 38.008517265 kW by NTU, 38.008517265 kW by LMTD |
+| hx-balance.svg | counterflow, C = 800 and 1600 W/K, U A = 1600 W/K, 90 and 15 C | 46.476019586 kW by NTU, 46.476019586 kW by LMTD |
+| hx-balance.svg | one shell pass, two tube passes, C = 800 and 1600 W/K, U A = 1600 W/K, 90 and 15 C | 41.585527903 kW by NTU, 41.585527903 kW by LMTD |
